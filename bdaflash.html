@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Big Data Analytics Flashcards</title>
+    
+    <!-- MathJax for rendering formulas -->
+    <script>
+        MathJax = {
+          tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']]
+          },
+          svg: {
+            fontCache: 'global'
+          }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- Google Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <style>
+        /* Light Mode (Default) */
+        :root {
+            --primary-bg: #f4f7fc;
+            --card-bg: #ffffff;
+            --card-back-bg: #edf2f7;
+            --primary-text: #2d3748;
+            --secondary-text: #4a5568;
+            --accent-color: #4299e1;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --border-color: #e2e8f0;
+            --code-bg: #e2e8f0;
+            --filter-bg: rgba(244, 247, 252, 0.8);
+        }
+
+        /* Dark Mode */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary-bg: #1a202c;
+                --card-bg: #2d3748;
+                --card-back-bg: #4a5568;
+                --primary-text: #e2e8f0;
+                --secondary-text: #a0aec0;
+                --accent-color: #63b3ed;
+                --shadow-color: rgba(0, 0, 0, 0.4);
+                --border-color: #4a5568;
+                --code-bg: #1a202c;
+                --filter-bg: rgba(26, 32, 44, 0.8);
+            }
+
+            .search-bar {
+                background-color: var(--card-bg);
+                color: var(--primary-text);
+            }
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            margin: 0;
+            padding: 2rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .main-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .main-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-text);
+            font-weight: 700;
+        }
+        
+        .main-header p {
+            font-size: 1.1rem;
+            color: var(--secondary-text);
+            max-width: 600px;
+            margin: 0.5rem auto 0;
+        }
+
+        .filter-container {
+            position: sticky;
+            top: 1rem;
+            z-index: 1000;
+            background: var(--filter-bg);
+            backdrop-filter: blur(8px);
+            padding: 1rem;
+            margin: 0 -1rem 2rem; /* Extend to edges */
+            border-radius: 12px;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0.75rem 1.25rem;
+            font-size: 1rem;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px var(--shadow-color);
+            transition: all 0.2s ease-in-out;
+        }
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+        }
+
+        .unit-header {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-text);
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .flashcard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .flashcard {
+            background-color: transparent;
+            min-height: 280px;
+            perspective: 1500px;
+            cursor: pointer;
+            border-radius: 12px;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s;
+            transform-style: preserve-3d;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            border-radius: 12px;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            box-sizing: border-box;
+            border-radius: 12px;
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        .front {
+            background: var(--card-bg);
+            color: var(--primary-text);
+        }
+
+        .front-content {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            align-items: center;
+            background-color: var(--primary-bg);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--secondary-text);
+        }
+        
+        .card-tag .material-icons {
+            font-size: 1rem;
+            margin-right: 5px;
+        }
+
+        .back {
+            background: var(--card-back-bg);
+            color: var(--primary-text);
+            transform: rotateY(180deg);
+            font-size: 0.95rem;
+            justify-content: flex-start;
+            align-items: flex-start;
+            text-align: left;
+        }
+        
+        .back-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+
+        .back ul, .back ol {
+            padding-left: 20px;
+            margin-top: 0;
+        }
+        
+        .back li {
+            margin-bottom: 0.75rem;
+        }
+        
+        .back b, .back strong {
+            color: var(--accent-color);
+        }
+
+        .back code {
+            background-color: var(--code-bg);
+            color: var(--primary-text);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
+            font-size: 0.9em;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <h1>Ultimate Big Data Analytics Flashcards</h1>
+        <p>A comprehensive, interactive study guide covering all key topics from your presentations. Click any card to reveal its details.</p>
+    </header>
+    
+    <div class="filter-container">
+        <input type="text" id="search-bar" class="search-bar" placeholder="🔍 Search for a topic...">
+    </div>
+
+    <!-- Unit 4: MapReduce -->
+    <h2 class="unit-header">Unit 4: MapReduce & Distributed Systems</h2>
+    <div class="flashcard-container">
+        
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">architecture</span>Concept</div><div class="front-content">Motivation for the "New Software Stack" (e.g., MapReduce)</div></div>
+                <div class="back">
+                    <div class="back-title">Motivation: Processing "Big Data"</div>
+                    <p>Modern data mining requires managing and processing immense datasets quickly. The "new software stack" was developed to handle this by:</p>
+                    <ul>
+                        <li><b>Using Parallelism:</b> Processing data across thousands of machines simultaneously.</li>
+                        <li><b>Commodity Hardware:</b> Building "computing clusters" from inexpensive, standard computers instead of expensive, specialized supercomputers.</li>
+                        <li><b>Fault Tolerance:</b> Automatically handling frequent hardware failures inherent in large clusters.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">dns</span>System</div><div class="front-content">Distributed File System (DFS) Architecture</div></div>
+                <div class="back">
+                    <div class="back-title">DFS Architecture & Fault Tolerance</div>
+                    <p>A DFS stores enormous files across a cluster. Key components (like in HDFS) include:</p>
+                    <ul>
+                        <li><b>NameNode (Master):</b> Manages the file system namespace and stores metadata (which blocks make up a file, and where they are located). It is a single point of failure.</li>
+                        <li><b>DataNodes (Slaves):</b> Store the actual data blocks on local disks.</li>
+                        <li><b>Chunking:</b> Files are split into large, fixed-size blocks or chunks (e.g., 64MB or 128MB).</li>
+                        <li><b>Replication:</b> To ensure fault tolerance, each chunk is replicated (usually 3 times) across different DataNodes, preferably on different racks. If a node fails, the data is still available.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">model_training</span>Algorithm</div><div class="front-content">MapReduce Programming Model: The Three Stages</div></div>
+                <div class="back">
+                    <div class="back-title">MapReduce Job Flow</div>
+                    <ol>
+                        <li><b>Map Stage:</b> A user-defined `map` function processes input key/value pairs. It filters and transforms the data, emitting zero or more intermediate key/value pairs. <i>(e.g., `(doc_id, "hello world")` -> `("hello", 1)`, `("world", 1)`)</i></li>
+                        <li><b>Shuffle & Sort Stage:</b> The framework automatically collects all intermediate pairs from all mappers, sorts them by key, and groups all values associated with the same key. <i>(e.g., `("hello", [1, 1, ...])`)</i> This grouped data is then sent to the reducers.</li>
+                        <li><b>Reduce Stage:</b> A user-defined `reduce` function processes each key and its list of associated values, performing an aggregation (e.g., summing, averaging) to produce the final output. <i>(e.g., `("hello", [1, 1])` -> `("hello", 2)`)</i></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">hub</span>System</div><div class="front-content">Hadoop 1.0 vs. Hadoop 2.0 (YARN) Architecture</div></div>
+                <div class="back">
+                     <div class="back-title">Architectural Evolution</div>
+                     <p>The key difference was the separation of resource management from processing logic.</p>
+                     <ul>
+                        <li><b>Hadoop 1.0 (Single-Use):</b> Had a monolithic `JobTracker` that handled both resource management and job scheduling. `TaskTrackers` on slave nodes executed tasks. This design was tightly coupled to MapReduce only.</li>
+                        <li><b>Hadoop 2.0 (YARN - Multi-Purpose):</b> Introduced <b>Y</b>et <b>A</b>nother <b>R</b>esource <b>N</b>egotiator. YARN decoupled resource management into a global `ResourceManager` and per-application `ApplicationMasters`. This allows different processing frameworks (like Spark, Flink) to run alongside MapReduce on the same cluster.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">speed</span>Concept</div><div class="front-content">The Role of the Combiner in MapReduce</div></div>
+                <div class="back">
+                    <div class="back-title">Combiner: A Local Reducer</div>
+                    <p>A Combiner is an optional optimization step that runs on the same machine as a Mapper. Its purpose is to perform a "local" reduction on the Mapper's output before it is sent over the network to the Reducers.</p>
+                    <ul>
+                        <li><b>Benefit:</b> It significantly reduces the amount of data transferred during the shuffle phase, minimizing network congestion and improving job performance.</li>
+                        <li><b>Use Case:</b> It can only be used when the reduce function is commutative and associative (e.g., `sum`, `max`, `count`). A word count job is a perfect example.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">table_rows</span>Algorithm</div><div class="front-content">Implementing Relational Algebra in MapReduce</div></div>
+                <div class="back">
+                     <div class="back-title">MapReduce for Database Operations</div>
+                     <p>MapReduce can implement core relational algebra operations in parallel:</p>
+                     <ul>
+                         <li><b>Selection ($\sigma$):</b> A simple Map-only job. The `map` function applies the selection condition to each tuple and emits only those that satisfy it. No reducer is needed.</li>
+                         <li><b>Projection ($\pi$):</b> The `map` function extracts the desired attributes from each tuple and emits them. A `reduce` step is then needed to eliminate duplicate projected tuples.</li>
+                         <li><b>Grouping & Aggregation ($\gamma$):</b> A natural fit for MapReduce. The `map` function emits a key-value pair where the key is the grouping attribute(s). The `reduce` function then performs the aggregation (SUM, COUNT, etc.) on the list of values for each key.</li>
+                     </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">join_full</span>Algorithm</div><div class="front-content">MapReduce for Relational Natural Join</div></div>
+                <div class="back">
+                     <div class="back-title">Executing $R \bowtie S$</div>
+                     <p>The goal is to co-locate all tuples from R and S that share the same join key value at a single reducer.</p>
+                     <ul>
+                         <li><b>Map Function:</b> For each tuple from both relations (R and S), emit a key-value pair. The key is the value of the join attribute, and the value is the tuple itself (often tagged with its relation name to distinguish it).</li>
+                         <li><b>Reduce Function:</b> The reducer receives a join key and a list containing all tuples from both R and S with that key. It then performs a Cartesian product on the R-tuples and S-tuples to generate the final joined tuples.</li>
+                     </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">calculate</span>Algorithm</div><div class="front-content">MapReduce for Matrix Multiplication (A x B)</div></div>
+                <div class="back">
+                     <div class="back-title">Distributing Matrix Multiplication</div>
+                     <p>The core idea is to compute each element $C_{ik}$ of the result matrix $C = A \times B$ by summing products $A_{ij} \times B_{jk}$ over all $j$.</p>
+                     <ul>
+                         <li><b>Map Phase:</b> For each element $A_{ij}$, emit key-value pairs `(j, (A, i, A_ij))`. For each element $B_{jk}$, emit pairs `(j, (B, k, B_jk))`. The key `j` ensures that elements from the same column of A and row of B go to the same reducer.</li>
+                         <li><b>Reduce Phase:</b> The reducer for key `j` receives all elements from column `j` of A and row `j` of B. It then computes all possible products $A_{ij} \times B_{jk}$ and emits intermediate pairs `((i, k), A_ij * B_jk)`.</li>
+                         <li><b>Second MapReduce Job:</b> A simple aggregation job then sums up these intermediate product terms for each final position `(i, k)`.</li>
+                     </ul>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Unit 5: Techniques in Big Data Analytics -->
+    <h2 class="unit-header">Unit 5: Techniques in Big Data Analytics</h2>
+    <div class="flashcard-container">
+    
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">checklist</span>Concept</div><div class="front-content">Finding Similar Items: The General Problem</div></div>
+                <div class="back">
+                    <div class="back-title">The Challenge of Scale</div>
+                    <p>The goal is to find pairs of items (e.g., documents, customers, products) that are "similar" from a massive dataset. The main challenge is that comparing every pair of items ($O(n^2)$ complexity) is computationally infeasible for large $n$.</p>
+                    <p>Techniques like Shingling, Minhashing, and Locality-Sensitive Hashing (LSH) were developed to find these similar pairs efficiently without pairwise comparisons.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">segment</span>Algorithm</div><div class="front-content">Finding Similar Documents: Shingling & Minhashing</div></div>
+                <div class="back">
+                     <div class="back-title">Efficient Document Similarity Estimation</div>
+                     <ol>
+                         <li><b>Shingling:</b> A document is converted into a <b>set of shingles</b> (contiguous subsequences of k characters or words, also called k-grams). This transforms the problem of document similarity into one of set similarity (typically measured by Jaccard Similarity).</li>
+                         <li><b>Minhashing:</b> Comparing large shingle sets is still slow. Minhashing creates small, fixed-size "signatures" from these large sets. The key property is that the Jaccard similarity of two sets is approximately equal to the fraction of components in which their minhash signatures agree. This allows for a very fast estimation of similarity.</li>
+                     </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">square_foot</span>Concept</div><div class="front-content">Distance Measure Axioms</div></div>
+                <div class="back">
+                    <div class="back-title">Properties of a Distance Metric</div>
+                    <p>For a function $d(x,y)$ to be a true distance measure, it must satisfy four axioms:</p>
+                    <ol>
+                        <li><b>Non-negativity:</b> $d(x,y) \ge 0$. Distances cannot be negative.</li>
+                        <li><b>Identity:</b> $d(x,y) = 0$ if and only if $x=y$. The distance to oneself is zero.</li>
+                        <li><b>Symmetry:</b> $d(x,y) = d(y,x)$. The distance from x to y is the same as from y to x.</li>
+                        <li><b>Triangle Inequality:</b> $d(x,y) \le d(x,z) + d(z,y)$. The shortest path between two points is a direct one.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">functions</span>Concept</div><div class="front-content">Jaccard vs. Cosine Similarity</div></div>
+                <div class="back">
+                    <div class="back-title">Measuring Set and Vector Similarity</div>
+                    <ul>
+                        <li><b>Jaccard Similarity:</b> Measures overlap between two <b>sets</b>. It is the size of the intersection divided by the size of the union. Best for binary data (e.g., user bought item or not).<br> $SIM(S,T) = \frac{|S \cap T|}{|S \cup T|}$</li>
+                        <li><b>Cosine Similarity:</b> Measures the cosine of the angle between two non-zero <b>vectors</b>. It cares about the orientation, not the magnitude. Best for data with numeric values (e.g., word counts in documents, user ratings).<br> $cos(\theta) = \frac{A \cdot B}{\|A\| \|B\|}$</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">functions</span>Concept</div><div class="front-content">L1 (Manhattan) vs. L2 (Euclidean) Distance</div></div>
+                <div class="back">
+                    <div class="back-title">Measuring Vector Distance</div>
+                    <p>Both measure distance between points (vectors) in a Euclidean space.</p>
+                    <ul>
+                        <li><b>L2 Norm (Euclidean):</b> The standard "straight-line" distance. It is sensitive to large differences in any single dimension due to squaring.<br> $\sqrt{\sum (x_i - y_i)^2}$</li>
+                        <li><b>L1 Norm (Manhattan):</b> The "city block" distance, summing the absolute differences along each dimension. It is less sensitive to outliers than L2. <br> $\sum |x_i - y_i|$</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">functions</span>Concept</div><div class="front-content">Edit vs. Hamming Distance</div></div>
+                <div class="back">
+                    <div class="back-title">Measuring String/Vector Dissimilarity</div>
+                    <ul>
+                        <li><b>Edit Distance (Levenshtein Distance):</b> Measures the difference between two <b>strings of potentially different lengths</b>. It is the minimum number of single-character insertions, deletions, or substitutions required to change one string into the other.</li>
+                        <li><b>Hamming Distance:</b> Measures the difference between two <b>vectors of the same length</b>. It is the number of positions at which the corresponding components differ.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">wave</span>System</div><div class="front-content">Data Stream Management System (DSMS)</div></div>
+                <div class="back">
+                    <div class="back-title">DSMS vs. DBMS</div>
+                    <p>A DSMS is designed to process continuous, high-velocity data streams in near real-time.</p>
+                    <ul>
+                        <li><b>Data Model:</b> Transient, ordered, unbounded streams vs. persistent, static relations in a DBMS.</li>
+                        <li><b>Query Model:</b> Continuous, long-running queries vs. one-time, ad-hoc queries in a DBMS.</li>
+                        <li><b>Data Access:</b> Sequential, single-pass access vs. random access in a DBMS.</li>
+                        <li><b>Constraints:</b> Must operate in limited memory and time, often providing approximate answers.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">filter_alt</span>Algorithm</div><div class="front-content">Bloom Filter</div></div>
+                <div class="back">
+                    <div class="back-title">Probabilistic Set Membership</div>
+                    <p>A space-efficient probabilistic data structure for testing if an element is in a set.</p>
+                    <ul>
+                        <li><b>Structure:</b> A bit array of size `n` and `k` independent hash functions.</li>
+                        <li><b>Add:</b> To add an item, hash it with all `k` functions and set the bits at the resulting positions to 1.</li>
+                        <li><b>Query:</b> To check for an item, hash it and see if <b>all</b> corresponding bits are 1.</li>
+                        <li><b>Errors:</b> Can produce <b>False Positives</b> (says an item is present when it's not) but <b>NEVER False Negatives</b>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">pin</span>Algorithm</div><div class="front-content">Flajolet-Martin (FM) Algorithm</div></div>
+                <div class="back">
+                    <div class="back-title">Counting Distinct Elements in a Stream</div>
+                    <p>The FM algorithm estimates the number of distinct elements using hashing.</p>
+                    <ul>
+                        <li><b>Method:</b> It hashes each incoming stream element to a bit string. It tracks the length of the longest tail of trailing zeros seen so far across all hash values. Let this maximum tail length be $R$.</li>
+                        <li><b>Estimation:</b> The estimated number of distinct elements is $2^R$.</li>
+                        <li><b>Intuition:</b> Seeing a hash value with a tail of length $R$ is an event with probability $1/2^R$. If we've seen $m$ distinct items, we'd expect to see such an event if $m$ is around $2^R$.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">looks_one</span>Algorithm</div><div class="front-content">DGIM Algorithm</div></div>
+                <div class="back">
+                    <div class="back-title">Counting 1s in a Stream Window</div>
+                    <p>The Datar-Gionis-Indyk-Motwani algorithm estimates the number of 1s in the last $N$ bits of a binary stream using logarithmic space.</p>
+                    <ul>
+                        <li><b>Method:</b> It divides the stream into "buckets," each containing a power-of-two number of 1s. Buckets are timestamped by their most recent bit.</li>
+                        <li><b>Rules:</b> Buckets sizes must be powers of 2. There can be one or two buckets of any given size. As new bits arrive, older buckets are merged to maintain these rules.</li>
+                        <li><b>Query:</b> To estimate the count in the last $k$ bits, sum the sizes of all buckets fully within the window, and add half the size of the earliest bucket that is only partially in the window.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">link</span>Algorithm</div><div class="front-content">PageRank Algorithm</div></div>
+                <div class="back">
+                    <div class="back-title">Ranking Web Pages by Importance</div>
+                    <p>PageRank is an iterative algorithm that measures the importance of web pages based on the web's link structure.</p>
+                    <ul>
+                        <li><b>Core Idea:</b> A page is important if it is linked to by other important pages. It models a "random surfer" who navigates the web by clicking links.</li>
+                        <li><b>Calculation:</b> A page's PageRank is the sum of the PageRank of its backlinks, divided by the number of out-links on each of those pages. This is computed iteratively until the values converge.</li>
+                        <li><b>Taxation/Teleportation:</b> To handle "Dead Ends" (pages with no out-links) and "Spider Traps" (cycles that trap surfers), a damping factor $\beta$ is introduced. The surfer follows a link with probability $\beta$ and "teleports" to a random page with probability $1-\beta$.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">link</span>Algorithm</div><div class="front-content">HITS Algorithm (Hubs & Authorities)</div></div>
+                <div class="back">
+                    <div class="back-title">Hyperlink-Induced Topic Search</div>
+                    <p>HITS is a link analysis algorithm that rates pages with two interdependent scores for a given query:</p>
+                    <ul>
+                        <li><b>Authority:</b> A page that is a definitive source of information on a topic. A good authority is pointed to by many good hubs.</li>
+                        <li><b>Hub:</b> A page that contains links to many good authorities on a topic. A good hub points to many good authorities.</li>
+                    </ul>
+                    <p>The algorithm iteratively updates the hub and authority scores for a set of pages: a node's authority score is the sum of the hub scores of nodes pointing to it, and its hub score is the sum of the authority scores of nodes it points to. The scores are normalized after each iteration.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">bug_report</span>Concept</div><div class="front-content">Link Spam & Spam Farms</div></div>
+                <div class="back">
+                    <div class="back-title">Manipulating PageRank</div>
+                    <p><b>Link Spam</b> refers to techniques used to artificially increase a page's PageRank. The most common structure is a <b>Spam Farm</b>.</p>
+                    <ul>
+                        <li><b>Target Page (t):</b> The single page the spammer wants to boost.</li>
+                        <li><b>Supporting Pages (m):</b> A large number of pages created by the spammer. These pages link heavily to each other and, most importantly, all link to the target page `t`.</li>
+                        <li><b>PageRank Funneling:</b> The structure is designed to capture a small amount of PageRank from the wider web (e.g., via links in blog comments) and funnel all of it towards the target page, making it appear far more important than it is.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">add_shopping_cart</span>Concept</div><div class="front-content">Market-Basket Model</div></div>
+                <div class="back">
+                     <div class="back-title">Understanding Transaction Data</div>
+                     <p>A fundamental model for analyzing customer purchasing habits. It consists of:</p>
+                     <ul>
+                         <li>A set of all <b>items</b> available for sale.</li>
+                         <li>A set of <b>baskets</b> or <b>transactions</b>, where each basket is a small subset of the items that were purchased together.</li>
+                     </ul>
+                     <p>The primary goal is to perform <b>frequent itemset mining</b> to discover groups of items that are frequently bought together, which is the basis for association rule mining (e.g., "If a customer buys diapers, they are also likely to buy beer").</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">shopping_basket</span>Algorithm</div><div class="front-content">PCY (Park-Chen-Yu) Algorithm</div></div>
+                <div class="back">
+                    <div class="back-title">Efficient Frequent Itemset Mining</div>
+                    <p>The PCY algorithm is an optimization of the A-Priori algorithm for finding frequent itemsets.</p>
+                    <ul>
+                        <li><b>Problem with A-Priori:</b> The number of candidate pairs to count in the second pass can be enormous ($N(N-1)/2$ where N is the number of frequent items).</li>
+                        <li><b>PCY Solution (Pass 1):</b> In addition to counting individual items, PCY uses a hash table with a limited number of buckets. For each basket, it hashes every pair of items and increments the corresponding bucket's count.</li>
+                        <li><b>PCY Pruning (Pass 2):</b> A pair $\{i, j\}$ only becomes a candidate pair for counting if: (1) Both `i` and `j` are frequent items, AND (2) The pair $\{i, j\}$ hashes to a "frequent bucket" (a bucket whose count from Pass 1 is above the support threshold). This dramatically reduces the number of candidate pairs.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Unit 6: Applications -->
+    <h2 class="unit-header">Unit 6: Big Data Analytics Applications</h2>
+    <div class="flashcard-container">
+    
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">recommend</span>System</div><div class="front-content">Recommendation Systems: Core Concepts</div></div>
+                <div class="back">
+                     <div class="back-title">Predicting User Preferences</div>
+                     <ul>
+                         <li><b>Utility Matrix:</b> A sparse matrix where rows are users, columns are items, and cells contain user ratings. The goal is to predict the blank entries.</li>
+                         <li><b>Content-Based Filtering:</b> Recommends items by matching their properties (item profiles) to a user's known preferences (user profile). "You liked cowboy movies, so here's another one."</li>
+                         <li><b>Collaborative Filtering:</b> Recommends items based on the preferences of similar users. It finds users with similar taste and suggests items they liked. "Users who liked this movie also liked these."</li>
+                     </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">trending_down</span>Concept</div><div class="front-content">The Long Tail Phenomenon</div></div>
+                <div class="back">
+                    <div class="back-title">Niche vs. Popularity</div>
+                    <p>The Long Tail describes the retail strategy of selling a large number of unique, niche items in small quantities (the "tail"), in addition to the few popular, high-volume items (the "head").</p>
+                    <ul>
+                        <li><b>Physical Stores:</b> Limited by shelf space, they can only stock the popular "head" items.</li>
+                        <li><b>Online Retailers:</b> With virtually unlimited "shelf space," they can offer an enormous selection and profit from the aggregate sales of the massive "tail."</li>
+                        <li><b>Importance:</b> Recommendation systems are crucial for helping customers discover items in the long tail.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">article</span>Algorithm</div><div class="front-content">TF-IDF for Item Profiles</div></div>
+                <div class="back">
+                    <div class="back-title">Term Frequency-Inverse Document Frequency</div>
+                    <p>TF-IDF is a numerical statistic used to measure how important a word is to a document in a collection. It's used in content-based filtering to create profiles for text-based items.</p>
+                    <ul>
+                        <li><b>Term Frequency (TF):</b> How often a word appears in a specific document. A higher TF suggests the word is important to that document.</li>
+                        <li><b>Inverse Document Frequency (IDF):</b> Measures how common or rare a word is across all documents. Common words like "the" get a low IDF score, while rare words get a high score.</li>
+                    </ul>
+                    <p>The TF-IDF score is the product of TF and IDF. Words with a high score are highly characteristic of that specific document.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">person_search</span>Concept</div><div class="front-content">User Similarity & Rating Normalization</div></div>
+                <div class="back">
+                    <div class="back-title">Finding Similar Tastes</div>
+                    <p>In collaborative filtering, we find similar users by comparing their rating vectors (rows in the utility matrix).</p>
+                    <ul>
+                        <li><b>Problem:</b> Different users have different rating scales (a "harsh" rater's 3-star is a "lenient" rater's 5-star). Direct comparison using Cosine Distance can be misleading.</li>
+                        <li><b>Solution: Normalization.</b> Before comparing, we subtract each user's average rating from all of their given ratings. This centers their ratings around 0. Low ratings become negative, high ratings become positive.</li>
+                        <li><b>Benefit:</b> After normalization, the cosine similarity more accurately reflects true agreement/disagreement in taste, independent of the user's baseline rating tendency.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">share</span>Concept</div><div class="front-content">Common Varieties of Social Networks</div></div>
+                <div class="back">
+                    <div class="back-title">Examples of Social Graph Data</div>
+                    <p>Social networks can be derived from various data sources:</p>
+                    <ul>
+                        <li><b>Explicit Networks:</b> e.g., Facebook "friends," Twitter "followers." The links are explicitly created by users to represent a relationship.</li>
+                        <li><b>Implicit Networks:</b> e.g., Telephone/Email networks where an edge exists if communication has occurred, or Collaboration Networks where an edge represents co-authorship on a paper.</li>
+                        <li><b>Bipartite Graphs:</b> e.g., User-product networks from purchases (Amazon) or ratings (Netflix). These can be projected to form user-user or item-item similarity graphs.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">groups</span>Concept</div><div class="front-content">Social Networks & Community Structure</div></div>
+                <div class="back">
+                    <div class="back-title">Characteristics of Social Graphs</div>
+                    <ul>
+                        <li><b>Definition:</b> A graph of entities (nodes) connected by relationships (edges).</li>
+                        <li><b>Locality:</b> The "friend of a friend is likely my friend" principle. If node A is connected to B and C, there's a higher-than-average chance B and C are connected.</li>
+                        <li><b>Communities:</b> Densely connected subsets of nodes with sparser connections to nodes outside the subset.</li>
+                        <li><b>Overlap:</b> A key feature is that communities are not disjoint; nodes often belong to multiple communities simultaneously (e.g., family, work, university).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">hub</span>Concept</div><div class="front-content">Betweenness Centrality</div></div>
+                <div class="back">
+                    <div class="back-title">Identifying Bridges in a Network</div>
+                    <p>The <b>betweenness</b> of an edge is the number of shortest paths between all pairs of nodes in the network that pass through that specific edge. (More formally, it's the fraction of shortest paths for each pair).</p>
+                    <ul>
+                        <li><b>Intuition:</b> Edges with high betweenness act as critical "bridges" connecting different, otherwise distant parts of the graph.</li>
+                        <li><b>Application:</b> In community detection, these bridge edges are often the links *between* communities. Removing them helps to separate the communities.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard">
+            <div class="flashcard-inner">
+                <div class="front"><div class="card-tag"><span class="material-icons">cut</span>Algorithm</div><div class="front-content">Girvan-Newman Algorithm for Community Detection</div></div>
+                <div class="back">
+                    <div class="back-title">A Betweenness-Based Approach</div>
+                    <p>The Girvan-Newman algorithm is a divisive hierarchical clustering method for detecting communities in graphs.</p>
+                    <ol>
+                        <li><b>Calculate Betweenness:</b> For every edge in the current graph, calculate its betweenness centrality.</li>
+                        <li><b>Remove Edge:</b> Remove the edge with the highest betweenness score. If there's a tie, remove all tied edges.</li>
+                        <li><b>Recalculate:</b> Recalculate the betweenness scores for all remaining edges in the modified graph.</li>
+                        <li><b>Repeat:</b> Continue this process of removing edges until no edges are left.</li>
+                    </ol>
+                    <p>The components of the graph at each step represent communities at different levels of granularity. The result is a dendrogram showing how the graph breaks down.</p>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashcards = document.querySelectorAll('.flashcard');
+            const searchBar = document.getElementById('search-bar');
+
+            // Card flipping logic
+            flashcards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('flipped');
+                });
+            });
+
+            // Search/filter logic
+            searchBar.addEventListener('keyup', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+
+                flashcards.forEach(card => {
+                    const frontText = card.querySelector('.front').textContent.toLowerCase();
+                    const backText = card.querySelector('.back').textContent.toLowerCase();
+                    
+                    if (frontText.includes(searchTerm) || backText.includes(searchTerm)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
